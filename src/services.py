@@ -5,7 +5,7 @@ from typing import Dict, List, Optional
 
 class InMemoryStore:
     """Simple in-memory storage for tasks and employees."""
-    
+
     def __init__(self):
         self.tasks: Dict[int, dict] = {}  # task_id -> task data
         self.employees: Dict[int, dict] = {}  # employee_id -> employee data
@@ -37,11 +37,11 @@ class TaskService:
             "title": title,
             "priority": priority,
             "assigned_to": None,
-            "status": "pending"
+            "status": "pending",
         }
         store.tasks[store.task_counter] = task
         return task
-    
+
     @staticmethod
     def get_tasks() -> List[dict]:
         """Get all tasks.
@@ -50,7 +50,7 @@ class TaskService:
             List[dict]: List of all tasks.
         """
         return list(store.tasks.values())
-    
+
     @staticmethod
     def get_task(task_id: int) -> Optional[dict]:
         """Get a task by ID.
@@ -62,7 +62,7 @@ class TaskService:
             dict: The task if found, None otherwise.
         """
         return store.tasks.get(task_id)
-    
+
     @staticmethod
     def assign_task(task_id: int, employee_id: int) -> None:
         """Assign a task to an employee.
@@ -78,22 +78,22 @@ class TaskService:
         task = store.tasks.get(task_id)
         if not task:
             raise ValueError("Task not found")
-        
+
         employee = store.employees.get(employee_id)
         if not employee:
             raise ValueError("Employee not found")
-        
+
         # Rule: A task can only be assigned to one employee at a time
         if task["assigned_to"] is not None:
             raise ValueError("Task is already assigned to another employee")
-        
+
         # Rule: An employee cannot have more than 3 active tasks
         active_tasks = TaskService.get_active_tasks_for_employee(employee_id)
         if len(active_tasks) >= 3:
             raise ValueError("Employee already has 3 active tasks")
-        
+
         task["assigned_to"] = employee_id
-    
+
     @staticmethod
     def get_active_tasks_for_employee(employee_id: int) -> List[dict]:
         """Get all active tasks assigned to an employee.
@@ -105,10 +105,11 @@ class TaskService:
             List[dict]: List of active tasks for the employee.
         """
         return [
-            task for task in store.tasks.values()
+            task
+            for task in store.tasks.values()
             if task["assigned_to"] == employee_id and task["status"] == "pending"
         ]
-    
+
     @staticmethod
     def get_tasks_for_employee(employee_id: int) -> List[dict]:
         """Get all tasks assigned to an employee.
@@ -120,10 +121,9 @@ class TaskService:
             List[dict]: List of all tasks for the employee.
         """
         return [
-            task for task in store.tasks.values()
-            if task["assigned_to"] == employee_id
+            task for task in store.tasks.values() if task["assigned_to"] == employee_id
         ]
-    
+
     @staticmethod
     def unassign_task(task_id: int) -> None:
         """Unassign a task from an employee.
@@ -137,9 +137,9 @@ class TaskService:
         task = store.tasks.get(task_id)
         if not task:
             raise ValueError("Task not found")
-        
+
         task["assigned_to"] = None
-    
+
     @staticmethod
     def complete_task(task_id: int) -> None:
         """Mark a task as completed.
@@ -153,13 +153,13 @@ class TaskService:
         task = store.tasks.get(task_id)
         if not task:
             raise ValueError("Task not found")
-        
+
         task["status"] = "completed"
 
 
 class EmployeeService:
     """Service handling employee-related operations."""
-    
+
     @staticmethod
     def create_employee(name: str) -> dict:
         """Create a new employee.
@@ -171,13 +171,10 @@ class EmployeeService:
             dict: The created employee with auto-generated id.
         """
         store.employee_counter += 1
-        employee = {
-            "id": store.employee_counter,
-            "name": name
-        }
+        employee = {"id": store.employee_counter, "name": name}
         store.employees[store.employee_counter] = employee
         return employee
-    
+
     @staticmethod
     def get_employees() -> List[dict]:
         """Get all employees.
@@ -186,7 +183,7 @@ class EmployeeService:
             List[dict]: List of all employees.
         """
         return list(store.employees.values())
-    
+
     @staticmethod
     def get_employee(employee_id: int) -> Optional[dict]:
         """Get an employee by ID.
@@ -198,5 +195,3 @@ class EmployeeService:
             dict: The employee if found, None otherwise.
         """
         return store.employees.get(employee_id)
-
-    
